@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>هشدار امنیتی</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron&display=swap');
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    overflow: hidden;
+    background: black;
+    color: #ff0000;
+    font-family: 'Orbitron', monospace;
+    user-select: none;
+  }
+  #matrix {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  #container {
+    position: relative;
+    z-index: 1;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    animation: flicker 1.5s infinite alternate;
+  }
+  h1 {
+    font-size: 3.5em;
+    margin-bottom: 0.2em;
+    text-shadow: 0 0 10px #ff0000;
+  }
+  p {
+    font-size: 1.5em;
+    margin-top: 0;
+    text-shadow: 0 0 5px #ff0000;
+  }
+  @keyframes flicker {
+    0%, 100% {opacity: 1;}
+    50% {opacity: 0.85;}
+  }
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+<div id="container">
+  <h1>گوشی شما هک شده!</h1>
+  <p>تمام داده‌ها در خطر هستند.<br>لطفاً گوشی را خاموش کنید یا دکمه پاور را فشار دهید.</p>
+</div>
+
+<script>
+  // کد ماتریکس پس‌زمینه
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+
+  let width = canvas.width = window.innerWidth;
+  let height = canvas.height = window.innerHeight;
+
+  const letters = '۰۱۲۳۴۵۶۷۸۹abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%^&*()*&^%';
+  const fontSize = 16;
+  const columns = Math.floor(width / fontSize);
+  const drops = [];
+
+  for(let x = 0; x < columns; x++) {
+    drops[x] = Math.random() * height;
+  }
+
+  function draw() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.fillStyle = '#0F0'; // رنگ سبز ماتریکس
+    ctx.font = fontSize + 'px monospace';
+
+    for(let i = 0; i < drops.length; i++) {
+      const text = letters.charAt(Math.floor(Math.random() * letters.length));
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+      if(drops[i] * fontSize > height && Math.random() > 0.975) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }
+
+  setInterval(draw, 50);
+
+  // جلوگیری از ترک صفحه یا بستن آن
+  window.onbeforeunload = function() {
+    return "گوشی شما هک شده است! مطمئنید می‌خواهید خارج شوید؟";
+  };
+
+  // جلوگیری از کلیدهای بازگشت و بستن (Backspace, Alt+Left, Ctrl+W و غیره)
+  document.addEventListener('keydown', function(e) {
+    if (e.key === "Backspace" || (e.altKey && e.key === "ArrowLeft") || (e.ctrlKey && e.key === "w")) {
+      e.preventDefault();
+    }
+  });
+
+  // لرزش صفحه به صورت متناوب برای حس اضطراب
+  let container = document.getElementById('container');
+  setInterval(() => {
+    container.style.transform = `translate(${(Math.random()-0.5)*10}px, ${(Math.random()-0.5)*10}px)`;
+    setTimeout(() => {
+      container.style.transform = 'translate(0,0)';
+    }, 100);
+  }, 500);
+
+  // تنظیم اندازه بوم هنگام تغییر سایز پنجره
+  window.addEventListener('resize', () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>
